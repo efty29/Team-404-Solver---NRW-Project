@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    image: nrw-command-platform:1.0
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports: ["8000:8000"]
+    environment:
+      - AS_OF=2025-12-01T18:30:00Z      # simulated ops clock start (data pack evening)
+      - STATE_DIR=/app/state
+      # - ADMIN_TOKEN=change-me          # optional: protects /admin/faults and /reset (set via .env, never hard-coded)
+    volumes: ["nrw_state:/app/state"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+  ui:
+    image: nrw-command-platform:1.0
+    command: streamlit run ui/app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
+    ports: ["8501:8501"]
+    environment:
+      - API_URL=http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  nrw_state:

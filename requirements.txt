@@ -1,0 +1,14 @@
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.5
+python-multipart>=0.0.9
+pandas>=2.1
+numpy>=1.26
+scikit-learn>=1.4
+jsonschema>=4.20
+streamlit>=1.40
+altair>=5.0
+pydeck>=0.8
+requests>=2.31
+httpx>=0.26
+pytest>=8.0
