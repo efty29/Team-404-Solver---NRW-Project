@@ -9,8 +9,11 @@ COPY ui ./ui
 COPY data ./data
 COPY loadtest ./loadtest
 COPY tests ./tests
-COPY validate.py .
+COPY validate.py start.sh ./
 RUN useradd -m nrw && mkdir -p /app/state && chown -R nrw /app/state
 USER nrw
 EXPOSE 8000 8501
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+ENV PORT=8501
+# One container serves the UI on $PORT (Render sets it) and runs the API internally on 127.0.0.1:8000.
+# docker-compose overrides this with separate api/ui commands.
+CMD ["bash", "start.sh"]
